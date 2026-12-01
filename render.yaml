@@ -1,0 +1,115 @@
+# Render Blueprint for the Zomato Microservices Backend.
+# Docs: https://render.com/docs/blueprint-spec
+#
+# NOTE ON PATHS
+# -------------
+# This file assumes THIS folder (zomato-microservices-backend) is the ROOT of the Git repo.
+# If you deploy from a monorepo (e.g. the "Work" repo), prefix every `rootDir` below with the
+# path from the repo root to this folder, e.g.:
+#   rootDir: Class_Work/Microservices/zomato-microservices-backend/api-gateway
+#
+# Secrets are declared with `sync: false`, so Render will ask you to type them in the dashboard
+# instead of storing them in this (committed) file.
+
+services:
+  # ---------------------------------------------------------------------------
+  # 1) API Gateway  (public entry point)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: zomato-api-gateway
+    runtime: node
+    plan: free
+    rootDir: api-gateway
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      # These point at the three backend services below. Render gives every service a
+      # public URL of the form https://<name>.onrender.com — update if a name changes.
+      - key: USER_ORDER_SERVICE_URL
+        value: https://zomato-user-order-service.onrender.com
+      - key: RESTAURANT_SERVICE_URL
+        value: https://zomato-restaurant-service.onrender.com
+      - key: DELIVERY_SERVICE_URL
+        value: https://zomato-delivery-service.onrender.com
+
+  # ---------------------------------------------------------------------------
+  # 2) User-Order Service  (auth + orders + RabbitMQ publisher)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: zomato-user-order-service
+    runtime: node
+    plan: free
+    rootDir: services/user-order-service
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: 5432
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: zomato_users
+      - key: JWT_SECRET
+        sync: false
+      - key: RABBITMQ_URL
+        sync: false
+
+  # ---------------------------------------------------------------------------
+  # 3) Restaurant Service  (restaurants + foods + RabbitMQ consumer)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: zomato-restaurant-service
+    runtime: node
+    plan: free
+    rootDir: services/restaurant-service
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: 5432
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: zomato_restaurants
+      - key: RABBITMQ_URL
+        sync: false
+
+  # ---------------------------------------------------------------------------
+  # 4) Delivery Service  (rider assignment + status tracking + RabbitMQ consumer)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: zomato-delivery-service
+    runtime: node
+    plan: free
+    rootDir: services/delivery-service
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: 5432
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: zomato_deliveries
+      # IMPORTANT: must be the SAME value as zomato-user-order-service JWT_SECRET,
+      # because the delivery service verifies tokens that the user-order service issues.
+      - key: JWT_SECRET
+        sync: false
+      - key: RABBITMQ_URL
+        sync: false

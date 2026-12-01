@@ -1,0 +1,14 @@
+{
+  "name": "zomato-microservices-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zomato-style food delivery backend built with an Express API gateway and three Node.js microservices (user/order, restaurant, delivery) using PostgreSQL and RabbitMQ.",
+  "scripts": {
+    "install:all": "npm install && npm --prefix api-gateway install && npm --prefix services/user-order-service install && npm --prefix services/restaurant-service install && npm --prefix services/delivery-service install",
+    "dev": "concurrently -k -n gateway,user-order,restaurant,delivery -c blue,green,yellow,magenta \"npm --prefix api-gateway run dev\" \"npm --prefix services/user-order-service run dev\" \"npm --prefix services/restaurant-service run dev\" \"npm --prefix services/delivery-service run dev\"",
+    "start": "concurrently -k -n gateway,user-order,restaurant,delivery -c blue,green,yellow,magenta \"npm --prefix api-gateway start\" \"npm --prefix services/user-order-service start\" \"npm --prefix services/restaurant-service start\" \"npm --prefix services/delivery-service start\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

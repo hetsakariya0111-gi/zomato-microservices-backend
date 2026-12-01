@@ -1,0 +1,19 @@
+{
+  "name": "delivery-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Delivery microservice: auto-assigns riders from order events and tracks delivery status.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.5",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1"
+  }
+}
